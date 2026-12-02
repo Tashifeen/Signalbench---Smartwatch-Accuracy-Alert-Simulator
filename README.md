@@ -1,91 +1,179 @@
-# Signalbench — Movement lab, version 0.3
+# Signalbench — Smartwatch Accuracy & Alert Simulator
 
-An interactive exercise scene for exploring recorded wrist heart-rate measurements and explicitly approximate scenarios.
+Signalbench explores how wrist heart-rate measurement errors can affect exercise monitoring and threshold-based alerts. It combines recorded smartwatch measurements against an ECG reference with interactive, explicitly approximate simulations.
 
-## Open
+Built with C++17, Python and plain JavaScript. Current version: **0.6**.
 
-Extract the ZIP. Open **watchbench/output/report.html** in your browser. No installation, server, account or internet is needed for the interface. The source links require internet.
+## Demo
+
+[▶ Watch the Signalbench video walkthrough](https://drive.google.com/file/d/1sTjgYZs0cSQ1ysB-OK8wTvB5K8F3eyKL/view)
+
+## Try it
+
+Download and extract this repository, then open **`output/report.html`** in your browser.
+
+The interface works offline without installation, a server or an account. External references and the demo video require internet access.
 
 1. Choose an activity and watch.
-2. Press **Exercise phase** to jump past the synthetic warm-up, then **Play**.
-3. Adjust contact or environment. The evidence label explains whether the output uses study residuals or generic assumptions.
-4. Expand **Person appearance** to change build, skin appearance and watch/wrist scale. These change the drawing only.
-5. **Repeat** preserves the seed. **New random run** changes it. **Export this session** downloads JSON with settings, assumptions and every point.
-6. Switch to **Recorded study** for actual Fitbit/Xiaomi versus ECG observations. Choose Participant 1–31 and a treadmill phase.
+2. Press **Exercise phase**, then **Play**.
+3. Adjust watch fit, contact and scenario settings.
+4. Hover over the graph to inspect readings. Click or tap to pause at a sample; arrow keys and Home/End also navigate the graph.
+5. Open **Alert Experiment** to change the threshold, duration and scope.
+6. Switch to **Recorded study** to explore actual Fitbit/Xiaomi measurements against ECG.
 
-The report also links to `output/recorded-report.html`, which preserves the full C++ study analysis and matched-device comparison.
+The detailed recorded-data report is available at `output/recorded-report.html`.
 
-## What changed
+## Features
 
-- Exercise scene with articulated rest, walk, run, cycle and weight-training illustrations.
-- Watch positioned on the moving wrist; reference and watch readings connected to the person.
-- Compact controls, restrained typography and an open scene instead of the previous card-heavy main layout.
-- Recorded and experimental modes with explicit provenance.
-- Synthetic reference, simulated output and shaded illustrative range kept separate.
-- Exercise selector, watch selection, contact settings and indoor/outdoor/cold/rain/sweat scenes.
-- Repeatable random runs and export with model provenance.
-- Plain-language participant labels, empty-state handling and a reduced-motion preference.
-- A report covering model assumptions, held-out interval checks, a real-world pilot and future biosensing metrics.
+- **Recorded ECG comparisons:** explore 31 participants and treadmill phases for Fitbit Charge 4 and Xiaomi Mi Band 5.
+- **12 activities:** rest, walking, running, cycling, weight training, rowing, swimming, elliptical, hiking, intervals, squats and biceps curls.
+- **Animated exercise scene:** a person wearing the selected watch, with appearance controls.
+- **Interactive graph:** inspect reference readings, watch readings, errors and illustrative ranges at individual samples.
+- **Watch catalogue:** sourced sensing and specification notes covering 14 brands, alongside the original study devices.
+- **Scenario controls:** fit, placement, clothing, sweat, weak signal and environmental context, with explanations of each setting.
+- **Repeatable comparisons:** preserve the random seed and reference trace when comparing scenarios.
+- **Save and export:** save named scenarios in the browser or export JSON containing settings, results, assumptions and references.
+- **Alert experiment:** investigate false alerts, missed alerts, missing-data uncertainty and detection delay.
 
-## Reading the evidence label
+## Recorded data versus simulation
 
-**Recorded:** Original study values, no interpolation. Only two watches and treadmill phases are available. No generated range is attached to observed values.
+### Recorded
 
-**Modelled / treadmill residuals:** Fitbit or Xiaomi errors from odd-numbered participants are reused in a synthetic rest/exercise/recovery trace. The median gives the model centre, and the 5th–95th error percentiles give the illustrative range. Exercise stages are pooled; walking and running are NOT separately calibrated. Even-numbered participants provide a descriptive held-out check. Results are not validated predictions for a new person or an environmental condition.
+Original study measurements are displayed without interpolation. The dataset covers two watches and treadmill phases only. No simulated uncertainty range is attached to these observations.
 
-**Exploratory:** A generic model with disclosed engineering coefficients. Cycling, weights, cold, sweat and loose fit are not calibrated to those watches. Switching to one of these conditions switches models; differences cannot be interpreted as measured causal effects. Use the generic watch with a fixed seed for internally controlled exploratory comparisons.
+### Modelled from treadmill errors
 
-Apple Watch SE and Garmin Forerunner 55 are stylised appearance options only. They use identical generic numerical rules, not Apple/Garmin algorithms or performance data. Wrist size, build and skin appearance are visual controls only. Rain is visual only. These labels do not imply that such factors can never affect real measurements; this project lacks a validated numerical relationship.
+Errors from odd-numbered participants are reused in a synthetic rest/exercise/recovery session. The median determines the model centre, while the 5th–95th error percentiles define an illustrative output range.
 
-The synthetic reference is deliberately known. Its uncertainty is not the shaded watch-output range. Actual true-heart-rate inference from an unknown watch reading would require another model.
+Even-numbered participants provide a descriptive held-out check. Walking and running are not separately calibrated: exercise stages are pooled.
+
+These results are not validated predictions for a new person, sport or environmental condition.
+
+### Exploratory
+
+Other scenarios use generic numerical rules with disclosed engineering assumptions.
+
+Additional watch profiles provide sourced product information and visual variety, but use generic simulation rules. Their simulated readings do not establish those products’ accuracy or reproduce their proprietary algorithms.
+
+The shaded band illustrates variation in simulated watch output around a known synthetic reference. It is not a clinically validated confidence interval or an estimate of someone’s true heart rate from a watch reading.
+
+## Alert experiment
+
+A configurable threshold, duration and scope rule is applied to both the reference and simulated watch signals.
+
+The experiment identifies:
+
+- When both signals satisfy the alert rule.
+- When only the watch satisfies it: a false alert relative to the reference rule.
+- When only the reference satisfies it: a missed alert.
+- When missing readings prevent classification.
+- How long detection takes within a reference alert episode.
+
+Point-level classifications are separate from episode-level detection and delay. They should not be interpreted as independent clinical events.
+
+Rules are saved with named scenarios and included in exports. Pinned comparisons apply the same current rule to both sessions.
+
+Duration-based alerts are disabled for the recorded study because its observations lack exact timestamps. They are also disabled for unsupported fabric-under-sensor scenarios.
+
+This is an experimental comparison tool. It does not diagnose illness, detect strokes, connect to a phone or reproduce a manufacturer’s alert system. Default settings are demonstration choices, not medical recommendations.
+
+## Scenario assumptions
+
+Each scenario includes explanations and references through **What each setting means**.
+
+- Build, skin appearance and wrist scale change the illustration only.
+- Temperature and humidity provide context without a calibrated numerical accuracy penalty.
+- Rain is visual only.
+- Sweat, weak signal and fit can introduce exploratory disturbances under disclosed assumptions.
+- Additional sports are not individually validated against recorded measurements.
+- Changing model families can change the assumptions as well as the scenario. Such comparisons do not demonstrate a real-world causal effect.
+
+The absence of a numerical effect does not mean a factor cannot affect real measurements; it means this project lacks a validated relationship to model it.
 
 ## Build and test
 
-Python 3.9+, C++17 compiler; Node.js only for the JavaScript checks. No third-party runtime libraries.
+Requirements:
+
+- Python 3.9+
+- A C++17 compiler (`g++`)
+- Node.js for the JavaScript tests
+
+No third-party runtime libraries are required.
 
 ```bash
 python tools/run.py
-node tests/test_ui.cjs
+node tests/test_alerts.cjs
 node tests/test_model.cjs
 node tests/test_scene.cjs
+node tests/test_ui.cjs
 ```
 
-The Python command rebuilds the imported CSV, C++ analysis and both HTML reports and runs eight analysis test methods. The model tests cover 250 combinations plus seeded repeatability, held-out isolation, appearance-only invariance, missing outputs and finite range endpoints. Scene-controller checks exercise the new controls using a DOM stand-in; the original replay controller remains tested separately.
+The Python command imports the workbook, compiles the C++ analysis, runs eight analysis tests and rebuilds both offline HTML reports.
 
-## Code map
+The JavaScript checks cover:
 
-- `src/analyze.cpp`: original recorded-data arithmetic, unchanged.
-- `tools/import_data.py`: original workbook importer, unchanged.
-- `tools/run.py`: compile, validate and bundle both offline reports.
-- `web/model.js`: browser-independent experimental output-error model.
-- `web/app.js`: controls, articulated SVG scene, playback, graph and export.
-- `web/template.html`, `web/style.css`: main interface.
-- `web/recorded-*`: preserved detailed study report.
-- `REPORT.md`: evaluation, assumptions, limitations and planned experiments.
-- `STUDY_NOTES.md`: detailed original dataset audit and attribution.
+- 2,280 simulation scenarios.
+- Seeded repeatability and held-out participant isolation.
+- Appearance-only invariance, missing outputs and finite range endpoints.
+- Scenario saving, restoration, comparison locking and exports.
+- Alert thresholds, elapsed duration, brief spikes, missing windows and detection delay.
+- Graph interaction and recorded/unsupported-mode restrictions.
 
-Simulation calculations run in JavaScript. C++ still calculates the recorded study summaries. The new simulation is not the earlier C++ PPG estimator and does not recreate commercial firmware.
+## How it works
 
-## Verification status
+Python imports the source workbook into a consistent CSV representation. C++ calculates the recorded-data summaries. JavaScript generates exploratory sessions and runs the visualisation, comparisons and alert experiment.
 
-Compilation, eight analysis tests, original replay tests, 250 model scenarios and new scene-controller tests passed. SVG scene and chart were rasterised and visually inspected. A headless browser could not launch because of environment socket restrictions; the desktop browser blocked local HTML pages under its managed policy. Therefore full desktop/mobile browser layout, native download behaviour and actual browser animation remain unverified here. No security restriction was bypassed. Controller tests and SVG inspection are not a substitute for full browser testing.
+The simulation operates on heart-rate readings and output errors. It does not reconstruct raw optical PPG signals or commercial watch firmware.
 
-## Attribution
+| File | Purpose |
+| --- | --- |
+| `src/analyze.cpp` | Recorded-data analysis |
+| `tools/import_data.py` | Source workbook import |
+| `tools/run.py` | Build, analysis checks and offline report bundling |
+| `web/model.js` | Experimental output-error model |
+| `web/app.js` | Controls, exercise scene, playback and graph |
+| `web/scenario.js` | Scenario persistence and comparison support |
+| `web/watches.js` | Watch catalogue and source references |
+| `web/alerts.js` | Alert evaluation |
+| `web/alert-ui.js` | Alert controls and presentation |
+| `web/template.html`, `web/style.css` | Main interface |
+| `web/recorded-*` | Detailed recorded-study interface |
+| `tests/` | Analysis, model and controller checks |
+| `REPORT.md` | Methods, evaluation, limitations and proposed experiments |
+| `STUDY_NOTES.md` | Dataset audit and attribution |
 
-Original dataset: Jachymek and colleagues, *Validation of heart rate measurement of Fitbit Charge 4 and Xiaomi Mi Band 5* (2021), https://doi.org/10.5281/zenodo.5075267, CC BY 4.0. The workbook is unchanged; imported representation translates phases and carries participant identifiers forward. See `data/provenance.json` and `STUDY_NOTES.md`.
+## Validation and limitations
 
-Research: Jachymek et al., *Wristbands in Home-Based Rehabilitation—Validation of Heart Rate Measurement*, https://doi.org/10.3390/s22010060. Manufacturer guidance and validation references appear in the interface and REPORT.md. No manufacturer endorses this project.
+The build, eight analysis tests and JavaScript test suites passed during development. SVG scene and chart renderings were also inspected.
 
-## Version 0.4
+Controller tests use a DOM stand-in. Full desktop/mobile browser layout, native downloads and animation behaviour have not been comprehensively validated.
 
-Open `output/report.html` for the updated movement lab. Watch Notes lists sourced sensing/specification information for 14 brands, plus the original study devices. Published validation summaries are separate from synthetic results. The expanded Limitations section and REPORT.md explain missing data, model-generation differences and uncalibrated assumptions. Source catalogue: `web/watches.js`. No new runtime libraries. Original C++ analysis and numerical simulator are unchanged.
+The main evidence limitations are:
 
-## Version 0.5
+- Recorded coverage is restricted to two watches and one treadmill study.
+- Additional brands and activities do not have equivalent measured validation.
+- Environmental and contact effects are not calibrated product-specific predictions.
+- Simulated alert performance does not demonstrate clinical effectiveness.
+- Real-world testing remains future work.
 
-Seven additional sports (12 total), temperature/humidity context controls, independent sweat/weak-signal settings, placement and clothing. “What each setting means” lists the effect, evidence or assumption for every scenario input with direct source links. Use “Compare from here” to hold reference and seed fixed; “End comparison” restores target editing. Save/load named scenarios in this browser, or export JSON with explanations/references for a portable copy. Open `output/report.html`; no server or runtime libraries required. Numerical coefficients for new sports are demonstrations, not validated estimates. See the limitations section and REPORT.md.
+`REPORT.md` describes a proposed real-world pilot and possible extensions to other biosensing measurements.
 
-## Version 0.6 — alert experiment
+## Data and references
 
-Open `output/report.html`. Hover over the full graph to inspect readings; click/tap to pause at a sample, or use arrow keys/Home/End. The Alert Experiment applies one user-selected threshold/duration/scope rule to both traces. It reports point-level false/missed classifications, missing-window uncertainty and reference-episode delay. Rule defaults are experimental choices, not health advice.
+Original dataset:
 
-Alert rules are saved with named scenarios and exported with their complete results. Pinned comparisons use the same current rule on both sessions. Recorded study observations lack exact timestamps, so duration-based alerts are disabled there. No phone connection or disease detector is included. New plain JavaScript modules: `web/alerts.js` and `web/alert-ui.js`. Run `node tests/test_alerts.cjs` and the existing controller/model tests after building.
+Jachymek and colleagues, *Validation of heart rate measurement of Fitbit Charge 4 and Xiaomi Mi Band 5* (2021).
+
+https://doi.org/10.5281/zenodo.5075267
+
+The dataset is licensed under **CC BY 4.0**. The source workbook is unchanged; the imported representation translates phase labels and retains participant identifiers. See `data/provenance.json` and `STUDY_NOTES.md`.
+
+Associated publication:
+
+Jachymek et al., *Wristbands in Home-Based Rehabilitation—Validation of Heart Rate Measurement*.
+
+https://doi.org/10.3390/s22010060
+
+Manufacturer guidance and additional research references appear in the interface, `web/watches.js` and `REPORT.md`.
+
+No manufacturer endorses this project.
