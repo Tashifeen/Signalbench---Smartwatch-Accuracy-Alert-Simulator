@@ -1,0 +1,30 @@
+{
+  "dataset": "Jachymek et al., Validation of heart rate measurement of Fitbit Charge 4 and Xiaomi Mi Band 5 (2021)",
+  "doi": "10.5281/zenodo.5075267",
+  "url": "https://zenodo.org/records/5075267/files/Database.xlsx",
+  "license": "CC BY 4.0",
+  "md5": "cbf5b8f01f2e44019f377c0fdabb5dfb",
+  "sha256": "1e932e1a58d216788f75aead2d8663fc100ec143474fa84744d87c9cdf4be995",
+  "mapping": "A=participant markers (forward-filled), B=ECG HR, C=Fitbit HR, D=Xiaomi HR, E=stage",
+  "mapping_status": "Inferred from unheaded workbook, cross-checked against published MAPE, stage counts and missing-device pattern; not an author-supplied dictionary.",
+  "time": "Source row order only. Protocol says once per minute; exact timestamps and missing-time positions are absent. No reconstructed clock.",
+  "transformations": [
+    "Translate stage labels",
+    "Forward-fill participant ID only",
+    "Preserve missing HR as blank",
+    "Exclude empty rows",
+    "Omit demographic columns from dashboard"
+  ],
+  "checks": {
+    "fitbit": {
+      "pairs": 557,
+      "mape_pct": 10.192322431333633,
+      "mae_bpm": 12.8491921005386
+    },
+    "xiaomi": {
+      "pairs": 509,
+      "mape_pct": 6.886757001894106,
+      "mae_bpm": 7.988212180746562
+    }
+  }
+}
